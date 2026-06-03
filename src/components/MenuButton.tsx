@@ -6,11 +6,11 @@ interface MenuButtonProps {
     onClick: () => void
     children: ReactNode
     active?: boolean
-    visible?: boolean | null
+    visible?: boolean
 }
 
 export default function MenuButton({icon, onClick, children, active, visible = true}: MenuButtonProps) {
-    if (!visible) return;
+    if (!visible) return null;
 
     return (
         <Button

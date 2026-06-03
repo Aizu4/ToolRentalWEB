@@ -2,10 +2,11 @@ import {App, Dropdown, type MenuProps} from 'antd';
 import {useState} from 'react';
 import ItemRentalStatusTag from './ItemRentalStatusTag.tsx';
 import type {RentalStatus} from '../hooks/api/useRentals.ts';
-
-const ALL_STATUSES: RentalStatus[] = ['PENDING', 'SENT', 'DELIVERED', 'RETURNED', 'CANCELLED', 'LOST'];
-const DESTRUCTIVE: RentalStatus[] = ['CANCELLED', 'LOST'];
-const TERMINAL: RentalStatus[] = ['RETURNED', 'CANCELLED', 'LOST'];
+import {
+    ALL_RENTAL_STATUSES as ALL_STATUSES,
+    DESTRUCTIVE_RENTAL_STATUSES as DESTRUCTIVE,
+    TERMINAL_RENTAL_STATUSES as TERMINAL,
+} from './rentalStatusMeta.tsx';
 
 interface Props {
     status: RentalStatus

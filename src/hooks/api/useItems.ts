@@ -22,18 +22,17 @@ export interface PagedResponse<T> {
 
 export interface FetchItemsParams {
     page?: number
-    pageSize?: number
+    size?: number
     s?: string
     available?: boolean
     sort?: string
-    direction?: 'asc' | 'desc'
 }
 
 export function useItems() {
     const fetchAll = useCallback(async (params: FetchItemsParams = {}): Promise<PagedResponse<Item>> => {
-        const {page = 0, pageSize = 20, s, available, sort, direction} = params;
+        const {page = 0, size = 20, s, available, sort} = params;
         const {data} = await client.get<PagedResponse<Item>>('/items', {
-            params: {page, pageSize, s: s || undefined, available, sort, direction},
+            params: {page, size, s: s || undefined, available, sort},
         });
         return data;
     }, []);

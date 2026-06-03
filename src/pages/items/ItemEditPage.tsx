@@ -2,7 +2,7 @@ import {useEffect} from 'react';
 import {Button, Form, Input, InputNumber} from 'antd';
 import {Navigate, useNavigate, useParams} from 'react-router-dom';
 import {useItems, type Item} from '../../hooks/api/useItems.ts';
-import {useAuthContext} from '../../context/AuthContext.tsx';
+import {useAuthContext} from '../../context/useAuthContext.ts';
 
 export default function ItemEditPage() {
     const {id} = useParams<{ id: string }>();
@@ -12,11 +12,11 @@ export default function ItemEditPage() {
     const navigate = useNavigate();
     const {currentUser} = useAuthContext();
 
-    if (!currentUser) return <Navigate to="/login" replace/>;
-
     useEffect(() => {
         if (isEdit) fetchOne(Number(id)).then(item => form.setFieldsValue(item));
     }, [fetchOne, form, id, isEdit]);
+
+    if (!currentUser) return <Navigate to="/login" replace/>;
 
     const onFinish = async (values: Item) => {
         if (isEdit) {

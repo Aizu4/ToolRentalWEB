@@ -3,18 +3,10 @@ import {Button, Descriptions, Flex, Popconfirm, Timeline, Typography} from 'antd
 import {Navigate, useParams} from 'react-router-dom';
 import {useRentals, type Rental} from '../../hooks/api/useRentals.ts';
 import {useRentalUpdates, type RentalUpdate} from '../../hooks/api/useRentalUpdates.ts';
-import {useAuthContext} from '../../context/AuthContext.tsx';
+import {useAuthContext} from '../../context/useAuthContext.ts';
 import ItemRentalStatusTag from '../../components/ItemRentalStatusTag.tsx';
 import RentalStatusDropdown from '../../components/RentalStatusDropdown.tsx';
-
-const STATUS_TIMELINE_COLOR: Record<string, string> = {
-    PENDING: 'gold',
-    SENT: 'blue',
-    DELIVERED: 'green',
-    RETURNED: 'gray',
-    CANCELLED: 'orange',
-    LOST: 'red',
-};
+import {RENTAL_STATUS_META} from '../../components/rentalStatusMeta.tsx';
 
 export default function RentalDetailsPage() {
     const {id} = useParams<{id: string}>();
@@ -29,8 +21,10 @@ export default function RentalDetailsPage() {
     }, [fetchForRental, id]);
 
     useEffect(() => {
-        fetchOne(Number(id)).then(setRental);
-        reloadUpdates();
+        void Promise.all([
+            fetchOne(Number(id)).then(setRental),
+            reloadUpdates(),
+        ]);
     }, [fetchOne, id, reloadUpdates]);
 
     const rows = useMemo(() => {
@@ -58,7 +52,7 @@ export default function RentalDetailsPage() {
     }, [rental, isAdmin, update, reloadUpdates]);
 
     const timelineItems = useMemo(() => updates.map(u => ({
-        color: STATUS_TIMELINE_COLOR[u.status] ?? 'gray',
+        color: RENTAL_STATUS_META[u.status].timelineColor,
         children: (
             <Flex gap="small" align="center" wrap>
                 <ItemRentalStatusTag status={u.status}/>

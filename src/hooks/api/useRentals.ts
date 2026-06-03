@@ -22,14 +22,13 @@ export interface CreateRentalPayload {
 
 export interface FetchRentalsParams {
     page?: number
-    pageSize?: number
+    size?: number
     s?: string
     sort?: string
-    direction?: 'asc' | 'desc'
 }
 
-const buildParams = ({page = 0, pageSize = 20, s, sort, direction}: FetchRentalsParams) =>
-    ({page, pageSize, s: s || undefined, sort, direction});
+const buildParams = ({page = 0, size = 20, s, sort}: FetchRentalsParams) =>
+    ({page, size, s: s || undefined, sort});
 
 export function useRentals() {
     const fetchOne = useCallback(async (id: number): Promise<Rental> => {

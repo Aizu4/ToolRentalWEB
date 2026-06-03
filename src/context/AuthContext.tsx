@@ -1,13 +1,10 @@
-import {createContext, useCallback, useContext, useMemo, useState} from 'react';
+import {createContext, useCallback, useMemo, useState} from 'react';
 import type {ReactNode} from 'react';
 import {useAuth} from '../hooks/api/useAuth';
+import {tokenStore} from '../api/tokenStore';
+import type {User} from './authTypes';
 
-export interface User {
-    username: string
-    role: string
-}
-
-interface AuthContextValue {
+export interface AuthContextValue {
     currentUser: User | null
     isAdmin: boolean
     isCustomer: boolean
@@ -16,15 +13,19 @@ interface AuthContextValue {
     logout: () => void
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
-function parseToken(token: string): User {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    return {username: payload.sub, role: payload.role};
+function parseToken(token: string): User | null {
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return {username: payload.sub, role: payload.role};
+    } catch {
+        return null;
+    }
 }
 
 export function AuthProvider({children}: {children: ReactNode}) {
-    const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
+    const [token, setToken] = useState<string | null>(tokenStore.get());
     const {login: apiLogin, register: apiRegister} = useAuth();
 
     const currentUser = useMemo(() => token ? parseToken(token) : null, [token]);
@@ -32,7 +33,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
     const isCustomer = currentUser?.role === 'CUSTOMER' || isAdmin;
 
     const persist = useCallback((t: string) => {
-        localStorage.setItem('token', t);
+        tokenStore.set(t);
         setToken(t);
     }, []);
 
@@ -45,19 +46,14 @@ export function AuthProvider({children}: {children: ReactNode}) {
     }, [apiRegister, persist]);
 
     const logout = useCallback(() => {
-        localStorage.removeItem('token');
+        tokenStore.clear();
         setToken(null);
     }, []);
 
-    return (
-        <AuthContext.Provider value={{currentUser, isAdmin, isCustomer, login, register, logout}}>
-            {children}
-        </AuthContext.Provider>
+    const value = useMemo<AuthContextValue>(
+        () => ({currentUser, isAdmin, isCustomer, login, register, logout}),
+        [currentUser, isAdmin, isCustomer, login, register, logout],
     );
-}
 
-export function useAuthContext() {
-    const ctx = useContext(AuthContext);
-    if (!ctx) throw new Error('useAuthContext must be used inside AuthProvider');
-    return ctx;
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

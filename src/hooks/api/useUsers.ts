@@ -1,6 +1,7 @@
 import {useCallback} from 'react';
 import client from '../../api/client';
 import type {PagedResponse} from './useItems';
+import type {UserRole} from '../../context/authTypes';
 
 export interface Address {
     country?: string
@@ -14,7 +15,7 @@ export interface Address {
 export interface UserProfile {
     id: number
     username: string
-    role: string
+    role: UserRole
     firstName?: string
     lastName?: string
     email?: string
@@ -23,7 +24,7 @@ export interface UserProfile {
     suspensionReason?: string
 }
 
-export function formatRole(role: string): string {
+export function formatRole(role: UserRole): string {
     if (role === 'SUSPENDED') return 'customer (suspended)';
     return role.toLowerCase();
 }
@@ -49,9 +50,11 @@ export function useUsers() {
         return data;
     }, []);
 
-    const fetchAll = useCallback(async (params: {page?: number; pageSize?: number; s?: string; sort?: string; direction?: 'asc' | 'desc'} = {}): Promise<PagedResponse<UserProfile>> => {
-        const {page = 0, pageSize = 20, s, sort, direction} = params;
-        const {data} = await client.get<PagedResponse<UserProfile>>('/users', {params: {page, pageSize, s: s || undefined, sort, direction}});
+    const fetchAll = useCallback(async (params: {page?: number; size?: number; s?: string; sort?: string} = {}): Promise<PagedResponse<UserProfile>> => {
+        const {page = 0, size = 20, s, sort} = params;
+        const {data} = await client.get<PagedResponse<UserProfile>>('/users', {
+            params: {page, size, s: s || undefined, sort},
+        });
         return data;
     }, []);
 

@@ -2,7 +2,7 @@ import {Button, DatePicker, Form, InputNumber} from 'antd';
 import {Navigate, useNavigate, useParams} from 'react-router-dom';
 import {useRentals} from '../../hooks/api/useRentals.ts';
 import type {Dayjs} from 'dayjs';
-import {useAuthContext} from '../../context/AuthContext.tsx';
+import {useAuthContext} from '../../context/useAuthContext.ts';
 
 interface RentalFormValues {
     startDate: Dayjs

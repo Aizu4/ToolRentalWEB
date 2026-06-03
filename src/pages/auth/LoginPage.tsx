@@ -1,6 +1,6 @@
 import {Button, Form, Input, Typography} from 'antd';
 import {Link, useNavigate} from 'react-router-dom';
-import {useAuthContext} from '../../context/AuthContext.tsx';
+import {useAuthContext} from '../../context/useAuthContext.ts';
 
 const {Title} = Typography;
 

@@ -1,9 +1,9 @@
-import {Button, Checkbox, Tooltip} from 'antd';
+import {Button, Checkbox, Popconfirm, Tooltip} from 'antd';
 import {DeleteOutlined, EditOutlined, EyeOutlined} from '@ant-design/icons';
 import type {ColumnsType} from 'antd/es/table';
 import {useNavigate, useSearchParams} from 'react-router-dom';
 import {useItems, type Item} from '../../hooks/api/useItems.ts';
-import {useAuthContext} from '../../context/AuthContext.tsx';
+import {useAuthContext} from '../../context/useAuthContext.ts';
 import {usePagedTableState} from '../../components/table/usePagedTableState.ts';
 import {usePagedData} from '../../components/table/usePagedData.ts';
 import {PagedTable} from '../../components/table/PagedTable.tsx';
@@ -33,7 +33,11 @@ export default function ItemListPage() {
                 <div className="flex gap-2">
                     <Tooltip title="View"><Button icon={<EyeOutlined/>} onClick={() => navigate(`/items/${item.id}`)}/></Tooltip>
                     {isAdmin && <Tooltip title="Edit"><Button icon={<EditOutlined/>} onClick={() => navigate(`/items/${item.id}/edit`)}/></Tooltip>}
-                    {isAdmin && <Tooltip title="Delete"><Button danger icon={<DeleteOutlined/>} onClick={() => handleDelete(item.id!)}/></Tooltip>}
+                    {isAdmin && (
+                        <Popconfirm title="Delete item?" onConfirm={() => handleDelete(item.id!)}>
+                            <Tooltip title="Delete"><Button danger icon={<DeleteOutlined/>}/></Tooltip>
+                        </Popconfirm>
+                    )}
                 </div>
             ),
         },

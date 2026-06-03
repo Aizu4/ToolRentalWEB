@@ -16,33 +16,53 @@ import UserDetailsPage from './pages/users/UserDetailsPage.tsx';
 import UserEditPage from './pages/users/UserEditPage.tsx';
 import UserListPage from './pages/users/UserListPage.tsx';
 import NotFoundPage from './pages/fallback/NotFoundPage.tsx';
-import {AuthProvider} from './context/AuthContext.tsx';
+import {AuthProvider, useAuthContext} from './context/useAuthContext.ts';
+import ProtectedRoute from './components/ProtectedRoute.tsx';
+import type {ReactNode} from 'react';
 
-const AppLayout: React.FC = () => (
-    <Layout className="min-h-screen!">
-        <MenuSider/>
-        <Layout.Content className="mt-6 mx-auto px-4 w-full max-w-5xl overflow-[initial]">
-            <Routes>
-                <Route path="/" element={<Navigate to="/items" replace/>}/>
-                <Route path="/items" element={<ItemListPage/>}/>
-                <Route path="/items/new" element={<ItemEditPage/>}/>
-                <Route path="/items/:id" element={<ItemDetailsPage/>}/>
-                <Route path="/items/:id/edit" element={<ItemEditPage/>}/>
-                <Route path="/items/:id/rent" element={<ItemRentalPage/>}/>
-                <Route path="/rentals" element={<RentalListPage/>}/>
-                <Route path="/rentals/:id" element={<RentalDetailsPage/>}/>
-                <Route path="/profile" element={<UserDetailsPage/>}/>
-                <Route path="/profile/edit" element={<UserEditPage/>}/>
-                <Route path="/profile/rentals" element={<UserRentalsPage/>}/>
-                <Route path="/users" element={<UserListPage/>}/>
-                <Route path="/users/:id" element={<UserDetailsPage/>}/>
-                <Route path="/users/:id/edit" element={<UserEditPage/>}/>
-                <Route path="/users/:id/rentals" element={<UserRentalsPage/>}/>
-                <Route path="*" element={<NotFoundPage/>}/>
-            </Routes>
-        </Layout.Content>
-    </Layout>
-);
+interface AppRoute {
+    path: string;
+    element: ReactNode;
+    adminOnly?: true;
+}
+
+const routes: AppRoute[] = [
+    {path: '/',                    element: <Navigate to="/items" replace/>},
+    {path: '/items',               element: <ItemListPage/>},
+    {path: '/items/new',           element: <ItemEditPage/>,        adminOnly: true},
+    {path: '/items/:id',           element: <ItemDetailsPage/>},
+    {path: '/items/:id/edit',      element: <ItemEditPage/>,        adminOnly: true},
+    {path: '/items/:id/rent',      element: <ItemRentalPage/>},
+    {path: '/rentals',             element: <RentalListPage/>,      adminOnly: true},
+    {path: '/rentals/:id',         element: <RentalDetailsPage/>},
+    {path: '/profile',             element: <UserDetailsPage/>},
+    {path: '/profile/edit',        element: <UserEditPage/>},
+    {path: '/profile/rentals',     element: <UserRentalsPage/>},
+    {path: '/users',               element: <UserListPage/>,        adminOnly: true},
+    {path: '/users/:id',           element: <UserDetailsPage/>,     adminOnly: true},
+    {path: '/users/:id/edit',      element: <UserEditPage/>,        adminOnly: true},
+    {path: '/users/:id/rentals',   element: <UserRentalsPage/>,     adminOnly: true},
+    {path: '*',                    element: <NotFoundPage/>},
+];
+
+const AppLayout: React.FC = () => {
+    const {isAdmin} = useAuthContext();
+    return (
+        <Layout className="min-h-screen!">
+            <MenuSider/>
+            <Layout.Content className="mt-6 mx-auto px-4 w-full max-w-5xl overflow-[initial]">
+                <Routes>
+                    {routes.map(({path, element, adminOnly}) => (
+                        <Route
+                            key={path} path={path}
+                            element={adminOnly ? <ProtectedRoute condition={isAdmin}>{element}</ProtectedRoute> : element}
+                        />
+                    ))}
+                </Routes>
+            </Layout.Content>
+        </Layout>
+    );
+};
 
 const App: React.FC = () => (
     <ConfigProvider theme={{algorithm: theme.darkAlgorithm}}>

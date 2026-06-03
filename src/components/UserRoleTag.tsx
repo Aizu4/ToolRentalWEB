@@ -1,20 +1,20 @@
-import {Tag} from "antd";
-import {CloseCircleOutlined, ExclamationCircleOutlined} from "@ant-design/icons";
+import {Tag} from 'antd';
+import type {ReactNode} from 'react';
+import {CloseCircleOutlined, ExclamationCircleOutlined} from '@ant-design/icons';
+import type {UserRole} from '../context/authTypes.ts';
 
 export interface UserRoleTagProps {
-    role: string
+    role: UserRole | string
 }
 
+const META: Record<UserRole, {color: string; label: string; icon?: ReactNode}> = {
+    ADMIN:     {color: 'blue',   label: 'admin'},
+    CUSTOMER:  {color: 'green',  label: 'customer'},
+    SUSPENDED: {color: 'orange', label: 'suspended', icon: <ExclamationCircleOutlined/>},
+};
 
 export default function UserRoleTag({role}: UserRoleTagProps) {
-    switch (role) {
-        case 'ADMIN':
-            return <Tag color="blue" variant="outlined">admin</Tag>
-        case 'CUSTOMER':
-            return <Tag color="green" variant="outlined">customer</Tag>
-        case 'SUSPENDED':
-            return <Tag color="orange" icon={<ExclamationCircleOutlined />} variant="outlined">suspended</Tag>
-        default:
-            return <Tag color="red" icon={ <CloseCircleOutlined />} variant="outlined">unknown</Tag>
-    }
+    const meta = META[role as UserRole];
+    if (!meta) return <Tag color="red" icon={<CloseCircleOutlined/>} variant="outlined">unknown</Tag>;
+    return <Tag color={meta.color} icon={meta.icon} variant="outlined">{meta.label}</Tag>;
 }

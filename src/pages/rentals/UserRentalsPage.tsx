@@ -4,7 +4,7 @@ import type {ColumnsType} from 'antd/es/table';
 import {Link, Navigate, useParams} from 'react-router-dom';
 import {useRentals, type Rental, type FetchRentalsParams} from '../../hooks/api/useRentals.ts';
 import {useUsers, type UserProfile} from '../../hooks/api/useUsers.ts';
-import {useAuthContext} from '../../context/AuthContext.tsx';
+import {useAuthContext} from '../../context/useAuthContext.ts';
 import {usePagedTableState} from '../../components/table/usePagedTableState.ts';
 import {usePagedData} from '../../components/table/usePagedData.ts';
 import {PagedTable} from '../../components/table/PagedTable.tsx';

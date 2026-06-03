@@ -1,19 +1,15 @@
-export type SortDirection = 'asc' | 'desc';
-
 export interface PagedTableState {
     page: number;
-    pageSize: number;
+    size: number;
     search: string;
-    sortField?: string;
-    sortDirection: SortDirection;
+    sort?: string;
 }
 
 export interface PagedQueryParams {
     page?: number;
-    pageSize?: number;
+    size?: number;
     s?: string;
     sort?: string;
-    direction?: SortDirection;
     [key: string]: unknown;
 }
 

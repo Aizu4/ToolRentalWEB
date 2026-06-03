@@ -29,8 +29,8 @@ export function PagedTable<T extends object>({
         if (extra.action !== 'sort') return;
         const s = Array.isArray(sorter) ? sorter[0] : sorter;
         update(s.order
-            ? {sort: String(s.columnKey ?? ''), direction: s.order === 'descend' ? 'desc' : 'asc', page: '0'}
-            : {sort: null, direction: null, page: '0'});
+            ? {sort: `${String(s.columnKey ?? '')},${s.order === 'descend' ? 'desc' : 'asc'}`, page: '0'}
+            : {sort: null, page: '0'});
     };
 
     return (
@@ -57,7 +57,7 @@ export function PagedTable<T extends object>({
                     current: data.number + 1,
                     pageSize: data.size,
                     total: data.totalElements,
-                    onChange: (p, ps) => update({page: String(p - 1), pageSize: String(ps)}),
+                    onChange: (p, ps) => update({page: String(p - 1), size: String(ps)}),
                 }}
             />
         </div>

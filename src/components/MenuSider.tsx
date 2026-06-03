@@ -10,7 +10,7 @@ import {
 } from '@ant-design/icons';
 import {Layout, Typography} from 'antd';
 import {useLocation, useNavigate} from 'react-router-dom';
-import {useAuthContext} from '../context/AuthContext.tsx';
+import {useAuthContext} from '../context/useAuthContext.ts';
 import MenuButton from './MenuButton.tsx';
 
 export default function MenuSider() {

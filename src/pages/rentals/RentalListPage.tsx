@@ -1,19 +1,15 @@
 import type {ColumnsType} from 'antd/es/table';
-import {Link, Navigate} from 'react-router-dom';
+import {Link} from 'react-router-dom';
 import {useRentals, type Rental} from '../../hooks/api/useRentals.ts';
-import {useAuthContext} from '../../context/AuthContext.tsx';
 import {usePagedTableState} from '../../components/table/usePagedTableState.ts';
 import {usePagedData} from '../../components/table/usePagedData.ts';
 import {PagedTable} from '../../components/table/PagedTable.tsx';
 import RentalStatusDropdown from '../../components/RentalStatusDropdown.tsx';
 
 export default function RentalListPage() {
-    const {isAdmin} = useAuthContext();
     const {fetchAll, update: updateRental} = useRentals();
     const {state, update, sortOrder} = usePagedTableState();
     const {pageData, loading, refetch} = usePagedData(fetchAll, state);
-
-    if (!isAdmin) return <Navigate to="/items" replace/>;
 
     const columns: ColumnsType<Rental> = [
         {title: 'Item', key: 'item.name', sorter: true, sortOrder: sortOrder('item.name'),

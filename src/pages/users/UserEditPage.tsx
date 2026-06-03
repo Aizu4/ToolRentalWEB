@@ -2,7 +2,7 @@ import {useEffect} from 'react';
 import {Button, Form, Input, Typography} from 'antd';
 import {Navigate, useNavigate, useParams} from 'react-router-dom';
 import {useUsers, type UserProfile} from '../../hooks/api/useUsers.ts';
-import {useAuthContext} from '../../context/AuthContext.tsx';
+import {useAuthContext} from '../../context/useAuthContext.ts';
 
 export default function UserEditPage() {
     const {id} = useParams<{id: string}>();
@@ -11,13 +11,13 @@ export default function UserEditPage() {
     const navigate = useNavigate();
     const {currentUser, isAdmin} = useAuthContext();
 
-    if (!currentUser) return <Navigate to="/login" replace/>;
-    if (id && !isAdmin) return <Navigate to="/profile" replace/>;
-
     useEffect(() => {
         const load = id ? fetchOne(Number(id)) : fetchMe();
         load.then(profile => form.setFieldsValue(profile));
     }, [fetchMe, fetchOne, form, id]);
+
+    if (!currentUser) return <Navigate to="/login" replace/>;
+    if (id && !isAdmin) return <Navigate to="/profile" replace/>;
 
     const onFinish = async (values: UserProfile) => {
         if (id) {

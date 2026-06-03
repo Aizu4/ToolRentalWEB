@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {App, Button, Form, Input, Modal, Typography} from 'antd';
 import {Navigate, useNavigate, useParams} from 'react-router-dom';
 import {useUsers, formatRole, type UserProfile} from '../../hooks/api/useUsers.ts';
-import {useAuthContext} from '../../context/AuthContext.tsx';
+import {useAuthContext} from '../../context/useAuthContext.ts';
 import FallbackDescriptions from '../../components/FallbackDescriptions.tsx';
 
 export default function UserDetailsPage() {
@@ -15,14 +15,13 @@ export default function UserDetailsPage() {
     const {currentUser, isAdmin} = useAuthContext();
     const {modal} = App.useApp();
 
-    if (!currentUser) return <Navigate to="/login" replace/>;
-    if (id && !isAdmin) return <Navigate to="/profile" replace/>;
-
     useEffect(() => {
         const load = id ? fetchOne(Number(id)) : fetchMe();
         load.then(setProfile);
     }, [fetchMe, fetchOne, id]);
 
+    if (!currentUser) return <Navigate to="/login" replace/>;
+    if (id && !isAdmin) return <Navigate to="/profile" replace/>;
     if (!profile) return null;
 
     const {firstName, lastName, email, phoneNumber, address} = profile;

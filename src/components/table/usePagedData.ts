@@ -8,11 +8,11 @@ export function usePagedData<T>(
     extraParams?: Record<string, unknown>,
 ) {
     const [pageData, setPageData] = useState<PagedResponse<T>>({
-        content: [], totalElements: 0, totalPages: 0, number: 0, size: state.pageSize,
+        content: [], totalElements: 0, totalPages: 0, number: 0, size: state.size,
     });
 
     const extraKey = JSON.stringify(extraParams ?? {});
-    const depsKey = `${state.page}|${state.pageSize}|${state.search}|${state.sortField ?? ''}|${state.sortDirection}|${extraKey}`;
+    const depsKey = `${state.page}|${state.size}|${state.search}|${state.sort ?? ''}|${extraKey}`;
 
     const [trackedKey, setTrackedKey] = useState(depsKey);
     const [loading, setLoading] = useState(true);
@@ -26,10 +26,9 @@ export function usePagedData<T>(
         setLoading(true);
         return fetchAll({
             page: state.page,
-            pageSize: state.pageSize,
+            size: state.size,
             s: state.search || undefined,
-            sort: state.sortField,
-            direction: state.sortDirection,
+            sort: state.sort,
             ...(extraParams ?? {}),
         })
             .then(setPageData)
