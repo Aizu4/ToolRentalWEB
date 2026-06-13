@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {Area, Column} from '@ant-design/charts';
 import {App, Button, Card, Checkbox, Form, InputNumber, Modal, Segmented, Slider, Spin, Typography} from 'antd';
 import {ReloadOutlined} from '@ant-design/icons';
@@ -42,18 +42,21 @@ export default function StatisticsPage() {
     const [resetting, setResetting] = useState(false);
     const [resetOpen, setResetOpen] = useState(false);
     const [resetForm] = Form.useForm<SeedConfig>();
+    const loadSeq = useRef(0);
 
     const load = useCallback(async () => {
+        const seq = ++loadSeq.current;
         setLoading(true);
         try {
             const [m, a] = await Promise.all([
                 rentalsPerMonth(monthsRange),
                 activeRentalsOverTime(activeWindow),
             ]);
+            if (seq !== loadSeq.current) return;
             setMonthly(m);
             setActive(a);
         } finally {
-            setLoading(false);
+            if (seq === loadSeq.current) setLoading(false);
         }
     }, [rentalsPerMonth, activeRentalsOverTime, monthsRange, activeWindow]);
 

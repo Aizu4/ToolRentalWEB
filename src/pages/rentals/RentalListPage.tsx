@@ -1,6 +1,6 @@
 import type {ColumnsType} from 'antd/es/table';
 import {Link, useSearchParams} from 'react-router-dom';
-import {useRentals, type Rental, type RentalStatus} from '../../hooks/api/useRentals.ts';
+import {encodeStatusesParam, parseStatusesParam, useRentals, type Rental} from '../../hooks/api/useRentals.ts';
 import {usePagedTableState} from '../../components/table/usePagedTableState.ts';
 import {usePagedData} from '../../components/table/usePagedData.ts';
 import {PagedTable} from '../../components/table/PagedTable.tsx';
@@ -11,7 +11,7 @@ export default function RentalListPage() {
     const {fetchAll, update: updateRental} = useRentals();
     const {state, update, sortOrder} = usePagedTableState();
     const [searchParams] = useSearchParams();
-    const statuses = (searchParams.get('statuses') || '').split(',').filter(Boolean) as RentalStatus[];
+    const statuses = parseStatusesParam(searchParams.get('statuses'));
     const {pageData, loading, refetch} = usePagedData(fetchAll, state, {statuses: statuses.join(',') || undefined});
 
     const columns: ColumnsType<Rental> = [
@@ -42,7 +42,7 @@ export default function RentalListPage() {
             filters={
                 <RentalStatusFilter
                     value={statuses}
-                    onChange={next => update({statuses: next.length ? next.join(',') : null, page: '0'})}
+                    onChange={next => update({statuses: encodeStatusesParam(next), page: '0'})}
                 />
             }
         />
