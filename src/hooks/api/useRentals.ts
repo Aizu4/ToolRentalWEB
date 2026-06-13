@@ -28,6 +28,12 @@ export interface FetchRentalsParams {
     statuses?: RentalStatus[] | string
 }
 
+export const parseStatusesParam = (raw: string | null): RentalStatus[] =>
+    (raw || '').split(',').filter(Boolean) as RentalStatus[];
+
+export const encodeStatusesParam = (statuses: RentalStatus[]): string | null =>
+    statuses.length ? statuses.join(',') : null;
+
 const buildParams = ({page = 0, size = 20, s, sort, statuses}: FetchRentalsParams) => {
     const statusesParam = Array.isArray(statuses)
         ? (statuses.length ? statuses.join(',') : undefined)

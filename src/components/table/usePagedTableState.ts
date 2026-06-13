@@ -1,3 +1,4 @@
+import {useCallback, useMemo} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import type {PagedTableState, UpdateParams} from './types';
 
@@ -8,14 +9,17 @@ export function usePagedTableState(): {
 } {
     const [searchParams, setSearchParams] = useSearchParams();
 
-    const state: PagedTableState = {
-        page: Number(searchParams.get('page') ?? '0'),
-        size: Number(searchParams.get('size') ?? '10'),
-        search: searchParams.get('s') ?? '',
-        sort: searchParams.get('sort') ?? undefined,
-    };
+    const page = Number(searchParams.get('page') ?? '0');
+    const size = Number(searchParams.get('size') ?? '10');
+    const search = searchParams.get('s') ?? '';
+    const sort = searchParams.get('sort') ?? undefined;
 
-    const update: UpdateParams = changes =>
+    const state = useMemo<PagedTableState>(
+        () => ({page, size, search, sort}),
+        [page, size, search, sort],
+    );
+
+    const update = useCallback<UpdateParams>(changes =>
         setSearchParams(prev => {
             const next = new URLSearchParams(prev);
             for (const [k, v] of Object.entries(changes)) {
@@ -23,14 +27,15 @@ export function usePagedTableState(): {
                 else next.set(k, v);
             }
             return next;
-        }, {replace: true});
+        }, {replace: true}),
+    [setSearchParams]);
 
-    const sortOrder = (field: string) => {
-        if (!state.sort) return undefined;
-        const [sortField, sortDir] = state.sort.split(',');
+    const sortOrder = useCallback((field: string) => {
+        if (!sort) return undefined;
+        const [sortField, sortDir] = sort.split(',');
         if (sortField !== field) return undefined;
         return sortDir === 'desc' ? 'descend' as const : 'ascend' as const;
-    };
+    }, [sort]);
 
     return {state, update, sortOrder};
 }

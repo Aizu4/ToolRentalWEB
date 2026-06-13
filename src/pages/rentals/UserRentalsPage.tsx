@@ -2,7 +2,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {Typography} from 'antd';
 import type {ColumnsType} from 'antd/es/table';
 import {Link, Navigate, useParams, useSearchParams} from 'react-router-dom';
-import {useRentals, type Rental, type RentalStatus, type FetchRentalsParams} from '../../hooks/api/useRentals.ts';
+import {encodeStatusesParam, parseStatusesParam, useRentals, type Rental, type FetchRentalsParams} from '../../hooks/api/useRentals.ts';
 import {useUsers, type UserProfile} from '../../hooks/api/useUsers.ts';
 import {useAuthContext} from '../../context/useAuthContext.ts';
 import {usePagedTableState} from '../../components/table/usePagedTableState.ts';
@@ -18,7 +18,7 @@ export default function UserRentalsPage({admin = false}: {admin?: boolean}) {
     const {fetchOne} = useUsers();
     const {state, update, sortOrder} = usePagedTableState();
     const [searchParams] = useSearchParams();
-    const statuses = (searchParams.get('statuses') || '').split(',').filter(Boolean) as RentalStatus[];
+    const statuses = parseStatusesParam(searchParams.get('statuses'));
     const [profile, setProfile] = useState<UserProfile | null>(null);
 
     const fetcher = useCallback(
@@ -59,7 +59,7 @@ export default function UserRentalsPage({admin = false}: {admin?: boolean}) {
                 filters={
                     <RentalStatusFilter
                         value={statuses}
-                        onChange={next => update({statuses: next.length ? next.join(',') : null, page: '0'})}
+                        onChange={next => update({statuses: encodeStatusesParam(next), page: '0'})}
                     />
                 }
             />
