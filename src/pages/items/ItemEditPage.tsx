@@ -21,10 +21,10 @@ export default function ItemEditPage() {
     const onFinish = async (values: Item) => {
         if (isEdit) {
             await update(Number(id), values);
-            navigate(`/items/${id}`);
+            navigate(`/admin/items/${id}`);
         } else {
             const created = await create(values);
-            navigate(`/items/${created!.id}`);
+            navigate(`/admin/items/${created!.id}`);
         }
     };
 

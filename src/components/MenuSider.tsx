@@ -1,4 +1,5 @@
 import {
+    BarChartOutlined,
     LoginOutlined,
     LogoutOutlined,
     ScheduleOutlined,
@@ -8,7 +9,7 @@ import {
     UserAddOutlined,
     UserOutlined,
 } from '@ant-design/icons';
-import {Layout, Typography} from 'antd';
+import {Divider, Layout, Typography} from 'antd';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useAuthContext} from '../context/useAuthContext.ts';
 import MenuButton from './MenuButton.tsx';
@@ -24,7 +25,7 @@ export default function MenuSider() {
     };
 
     return (
-        <Layout.Sider className="sticky top-0 h-screen overflow-auto">
+        <Layout.Sider className="sticky! top-0 h-screen overflow-auto">
             <div className="flex flex-col h-full">
                 <Typography.Title level={4} className="text-white! px-4 py-4 mb-0!">Tool Rental</Typography.Title>
                 <MenuButton
@@ -32,23 +33,15 @@ export default function MenuSider() {
                     onClick={() => navigate('/items')}
                     active={pathname === '/items'}
                 >
-                    Items
+                    Browse Items
                 </MenuButton>
                 <MenuButton
-                    icon={<TeamOutlined/>}
-                    onClick={() => navigate('/users')}
-                    active={pathname === '/users'}
-                    visible={isAdmin}
-                >
-                    Users
-                </MenuButton>
-                <MenuButton
-                    icon={<SolutionOutlined/>}
+                    icon={<ScheduleOutlined/>}
                     onClick={() => navigate('/rentals')}
                     active={pathname === '/rentals'}
-                    visible={isAdmin}
+                    visible={!!currentUser}
                 >
-                    Rentals
+                    My Rentals
                 </MenuButton>
                 <MenuButton
                     icon={<UserOutlined/>}
@@ -58,13 +51,38 @@ export default function MenuSider() {
                 >
                     My Profile
                 </MenuButton>
+                <Divider/>
                 <MenuButton
-                    icon={<ScheduleOutlined/>}
-                    onClick={() => navigate('/profile/rentals')}
-                    active={pathname === '/profile/rentals'}
-                    visible={!!currentUser}
+                    icon={<UnorderedListOutlined/>}
+                    onClick={() => navigate('/admin/items')}
+                    active={pathname === ('/admin/items')}
+                    visible={isAdmin}
                 >
-                    My Rentals
+                    Items
+                </MenuButton>
+                <MenuButton
+                    icon={<TeamOutlined/>}
+                    onClick={() => navigate('/admin/users')}
+                    active={pathname === '/admin/users'}
+                    visible={isAdmin}
+                >
+                    Users
+                </MenuButton>
+                <MenuButton
+                    icon={<SolutionOutlined/>}
+                    onClick={() => navigate('/admin/rentals')}
+                    active={pathname === '/admin/rentals'}
+                    visible={isAdmin}
+                >
+                    Rentals
+                </MenuButton>
+                <MenuButton
+                    icon={<BarChartOutlined/>}
+                    onClick={() => navigate('/admin/statistics')}
+                    active={pathname === '/admin/statistics'}
+                    visible={isAdmin}
+                >
+                    Statistics
                 </MenuButton>
                 <div className="flex-1"/>
                 {currentUser ? `You are logged in as ${currentUser?.username}` : 'Anonymous browsing'}

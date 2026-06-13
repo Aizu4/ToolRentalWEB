@@ -15,8 +15,10 @@ import RegisterPage from './pages/auth/RegisterPage.tsx';
 import UserDetailsPage from './pages/users/UserDetailsPage.tsx';
 import UserEditPage from './pages/users/UserEditPage.tsx';
 import UserListPage from './pages/users/UserListPage.tsx';
+import StatisticsPage from './pages/admin/StatisticsPage.tsx';
 import NotFoundPage from './pages/fallback/NotFoundPage.tsx';
-import {AuthProvider, useAuthContext} from './context/useAuthContext.ts';
+import {AuthProvider} from './context/AuthContext.tsx';
+import {useAuthContext} from './context/useAuthContext.ts';
 import ProtectedRoute from './components/ProtectedRoute.tsx';
 import type {ReactNode} from 'react';
 
@@ -27,22 +29,25 @@ interface AppRoute {
 }
 
 const routes: AppRoute[] = [
-    {path: '/',                    element: <Navigate to="/items" replace/>},
-    {path: '/items',               element: <ItemListPage/>},
-    {path: '/items/new',           element: <ItemEditPage/>,        adminOnly: true},
-    {path: '/items/:id',           element: <ItemDetailsPage/>},
-    {path: '/items/:id/edit',      element: <ItemEditPage/>,        adminOnly: true},
-    {path: '/items/:id/rent',      element: <ItemRentalPage/>},
-    {path: '/rentals',             element: <RentalListPage/>,      adminOnly: true},
-    {path: '/rentals/:id',         element: <RentalDetailsPage/>},
-    {path: '/profile',             element: <UserDetailsPage/>},
-    {path: '/profile/edit',        element: <UserEditPage/>},
-    {path: '/profile/rentals',     element: <UserRentalsPage/>},
-    {path: '/users',               element: <UserListPage/>,        adminOnly: true},
-    {path: '/users/:id',           element: <UserDetailsPage/>,     adminOnly: true},
-    {path: '/users/:id/edit',      element: <UserEditPage/>,        adminOnly: true},
-    {path: '/users/:id/rentals',   element: <UserRentalsPage/>,     adminOnly: true},
-    {path: '*',                    element: <NotFoundPage/>},
+    {path: '/',                          element: <Navigate to="/items" replace/>},
+    {path: '/items',                     element: <ItemListPage/>},
+    {path: '/items/:id',                 element: <ItemDetailsPage/>},
+    {path: '/items/:id/rent',            element: <ItemRentalPage/>},
+    {path: '/rentals',                   element: <UserRentalsPage/>},
+    {path: '/rentals/:id',               element: <RentalDetailsPage/>},
+    {path: '/profile',                   element: <UserDetailsPage/>},
+    {path: '/profile/edit',              element: <UserEditPage/>},
+    {path: '/admin/items',               element: <ItemListPage admin/>,     adminOnly: true},
+    {path: '/admin/items/new',           element: <ItemEditPage/>,           adminOnly: true},
+    {path: '/admin/items/:id',           element: <ItemDetailsPage admin/>,  adminOnly: true},
+    {path: '/admin/items/:id/edit',      element: <ItemEditPage/>,           adminOnly: true},
+    {path: '/admin/rentals',             element: <RentalListPage/>,         adminOnly: true},
+    {path: '/admin/users',               element: <UserListPage/>,           adminOnly: true},
+    {path: '/admin/users/:id',           element: <UserDetailsPage admin/>,  adminOnly: true},
+    {path: '/admin/users/:id/edit',      element: <UserEditPage admin/>,     adminOnly: true},
+    {path: '/admin/users/:id/rentals',   element: <UserRentalsPage admin/>,  adminOnly: true},
+    {path: '/admin/statistics',          element: <StatisticsPage/>,         adminOnly: true},
+    {path: '*',                          element: <NotFoundPage/>},
 ];
 
 const AppLayout: React.FC = () => {

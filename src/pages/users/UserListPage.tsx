@@ -31,7 +31,7 @@ export default function UserListPage() {
         {
             width: 1,
             render: (_, u) => <Tooltip title="View"><Button icon={<EyeOutlined/>}
-                                                            onClick={() => navigate(`/users/${u.id}`)}/></Tooltip>,
+                                                            onClick={() => navigate(`/admin/users/${u.id}`)}/></Tooltip>,
         },
     ];
 

@@ -25,10 +25,15 @@ export interface FetchRentalsParams {
     size?: number
     s?: string
     sort?: string
+    statuses?: RentalStatus[] | string
 }
 
-const buildParams = ({page = 0, size = 20, s, sort}: FetchRentalsParams) =>
-    ({page, size, s: s || undefined, sort});
+const buildParams = ({page = 0, size = 20, s, sort, statuses}: FetchRentalsParams) => {
+    const statusesParam = Array.isArray(statuses)
+        ? (statuses.length ? statuses.join(',') : undefined)
+        : (statuses || undefined);
+    return {page, size, s: s || undefined, sort, statuses: statusesParam};
+};
 
 export function useRentals() {
     const fetchOne = useCallback(async (id: number): Promise<Rental> => {

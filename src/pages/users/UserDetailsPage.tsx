@@ -5,14 +5,14 @@ import {useUsers, formatRole, type UserProfile} from '../../hooks/api/useUsers.t
 import {useAuthContext} from '../../context/useAuthContext.ts';
 import FallbackDescriptions from '../../components/FallbackDescriptions.tsx';
 
-export default function UserDetailsPage() {
+export default function UserDetailsPage({admin = false}: {admin?: boolean}) {
     const {id} = useParams<{id: string}>();
     const {fetchMe, fetchOne, suspend, unsuspend} = useUsers();
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [suspendOpen, setSuspendOpen] = useState(false);
     const [suspendForm] = Form.useForm<{reason?: string}>();
     const navigate = useNavigate();
-    const {currentUser, isAdmin} = useAuthContext();
+    const {currentUser} = useAuthContext();
     const {modal} = App.useApp();
 
     useEffect(() => {
@@ -21,12 +21,11 @@ export default function UserDetailsPage() {
     }, [fetchMe, fetchOne, id]);
 
     if (!currentUser) return <Navigate to="/login" replace/>;
-    if (id && !isAdmin) return <Navigate to="/profile" replace/>;
     if (!profile) return null;
 
     const {firstName, lastName, email, phoneNumber, address} = profile;
-    const editPath = id ? `/users/${id}/edit` : '/profile/edit';
-    const title = id ? `${profile.username}'s Profile` : 'My Profile';
+    const editPath = admin && id ? `/admin/users/${id}/edit` : '/profile/edit';
+    const title = admin && id ? `${profile.username}'s Profile` : 'My Profile';
 
     const streetNumberLine = [address?.streetNumber, address?.apartment].filter(Boolean).join('/');
     const streetLine = [address?.streetName, streetNumberLine].filter(Boolean).join(' ');
@@ -53,7 +52,7 @@ export default function UserDetailsPage() {
             ]}/>
             <div className="flex gap-2">
                 <Button onClick={() => navigate(editPath)}>Edit Profile</Button>
-                {isAdmin && id && profile.role !== 'ADMIN' && (
+                {admin && id && profile.role !== 'ADMIN' && (
                     profile.role === 'SUSPENDED'
                         ? <Button onClick={() => modal.confirm({
                             title: `Unsuspend ${profile.username}?`,

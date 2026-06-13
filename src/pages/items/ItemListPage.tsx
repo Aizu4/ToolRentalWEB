@@ -3,15 +3,13 @@ import {DeleteOutlined, EditOutlined, EyeOutlined} from '@ant-design/icons';
 import type {ColumnsType} from 'antd/es/table';
 import {useNavigate, useSearchParams} from 'react-router-dom';
 import {useItems, type Item} from '../../hooks/api/useItems.ts';
-import {useAuthContext} from '../../context/useAuthContext.ts';
 import {usePagedTableState} from '../../components/table/usePagedTableState.ts';
 import {usePagedData} from '../../components/table/usePagedData.ts';
 import {PagedTable} from '../../components/table/PagedTable.tsx';
 
-export default function ItemListPage() {
+export default function ItemListPage({admin = false}: {admin?: boolean}) {
     const {fetchAll, remove} = useItems();
     const navigate = useNavigate();
-    const {isAdmin} = useAuthContext();
     const [searchParams] = useSearchParams();
     const {state, update, sortOrder} = usePagedTableState();
     const availableOnly = searchParams.get('available') === 'true';
@@ -31,9 +29,9 @@ export default function ItemListPage() {
             width: 1,
             render: (_, item) => (
                 <div className="flex gap-2">
-                    <Tooltip title="View"><Button icon={<EyeOutlined/>} onClick={() => navigate(`/items/${item.id}`)}/></Tooltip>
-                    {isAdmin && <Tooltip title="Edit"><Button icon={<EditOutlined/>} onClick={() => navigate(`/items/${item.id}/edit`)}/></Tooltip>}
-                    {isAdmin && (
+                    <Tooltip title="View"><Button icon={<EyeOutlined/>} onClick={() => navigate(admin ? `/admin/items/${item.id}` : `/items/${item.id}`)}/></Tooltip>
+                    {admin && <Tooltip title="Edit"><Button icon={<EditOutlined/>} onClick={() => navigate(`/admin/items/${item.id}/edit`)}/></Tooltip>}
+                    {admin && (
                         <Popconfirm title="Delete item?" onConfirm={() => handleDelete(item.id!)}>
                             <Tooltip title="Delete"><Button danger icon={<DeleteOutlined/>}/></Tooltip>
                         </Popconfirm>
@@ -59,7 +57,7 @@ export default function ItemListPage() {
                     Available only
                 </Checkbox>
             }
-            actions={isAdmin && <Button type="primary" onClick={() => navigate('/items/new')}>New Item</Button>}
+            actions={admin && <Button type="primary" onClick={() => navigate('/admin/items/new')}>New Item</Button>}
         />
     );
 }

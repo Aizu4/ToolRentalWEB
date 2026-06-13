@@ -1,15 +1,18 @@
 import type {ColumnsType} from 'antd/es/table';
-import {Link} from 'react-router-dom';
-import {useRentals, type Rental} from '../../hooks/api/useRentals.ts';
+import {Link, useSearchParams} from 'react-router-dom';
+import {useRentals, type Rental, type RentalStatus} from '../../hooks/api/useRentals.ts';
 import {usePagedTableState} from '../../components/table/usePagedTableState.ts';
 import {usePagedData} from '../../components/table/usePagedData.ts';
 import {PagedTable} from '../../components/table/PagedTable.tsx';
 import RentalStatusDropdown from '../../components/RentalStatusDropdown.tsx';
+import RentalStatusFilter from '../../components/RentalStatusFilter.tsx';
 
 export default function RentalListPage() {
     const {fetchAll, update: updateRental} = useRentals();
     const {state, update, sortOrder} = usePagedTableState();
-    const {pageData, loading, refetch} = usePagedData(fetchAll, state);
+    const [searchParams] = useSearchParams();
+    const statuses = (searchParams.get('statuses') || '').split(',').filter(Boolean) as RentalStatus[];
+    const {pageData, loading, refetch} = usePagedData(fetchAll, state, {statuses: statuses.join(',') || undefined});
 
     const columns: ColumnsType<Rental> = [
         {title: 'Item', key: 'item.name', sorter: true, sortOrder: sortOrder('item.name'),
@@ -36,6 +39,12 @@ export default function RentalListPage() {
             state={state}
             update={update}
             searchPlaceholder="Search by item name, producer or description…"
+            filters={
+                <RentalStatusFilter
+                    value={statuses}
+                    onChange={next => update({statuses: next.length ? next.join(',') : null, page: '0'})}
+                />
+            }
         />
     );
 }

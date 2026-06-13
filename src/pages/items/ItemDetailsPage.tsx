@@ -5,12 +5,12 @@ import {useItems, type Item} from '../../hooks/api/useItems.ts';
 import {useAuthContext} from '../../context/useAuthContext.ts';
 import FallbackDescriptions from '../../components/FallbackDescriptions.tsx';
 
-export default function ItemDetailsPage() {
+export default function ItemDetailsPage({admin = false}: {admin?: boolean}) {
     const {id} = useParams<{ id: string }>();
     const {fetchOne, remove} = useItems();
     const [item, setItem] = useState<Item | null>(null);
     const navigate = useNavigate();
-    const {isAdmin, isCustomer} = useAuthContext();
+    const {isCustomer} = useAuthContext();
 
     useEffect(() => {
         fetchOne(Number(id)).then(setItem);
@@ -20,7 +20,7 @@ export default function ItemDetailsPage() {
 
     const handleDelete = async () => {
         await remove(Number(id));
-        navigate('/items');
+        navigate('/admin/items');
     };
 
     return (
@@ -34,10 +34,10 @@ export default function ItemDetailsPage() {
                 {label: 'Rent Period', value: `${item.rentPeriod} days`},
             ]}/>
             <Flex gap="small">
-                {isCustomer && <Button onClick={() => navigate(`/items/${id}/rent`)}>Rent</Button>}
+                {!admin && isCustomer && <Button onClick={() => navigate(`/items/${id}/rent`)}>Rent</Button>}
                 <Flex/>
-                {isAdmin && <Button onClick={() => navigate(`/items/${id}/edit`)}>Edit</Button>}
-                {isAdmin && <Popconfirm title="Delete item?" onConfirm={handleDelete}><Button danger>Delete</Button></Popconfirm>}
+                {admin && <Button onClick={() => navigate(`/admin/items/${id}/edit`)}>Edit</Button>}
+                {admin && <Popconfirm title="Delete item?" onConfirm={handleDelete}><Button danger>Delete</Button></Popconfirm>}
             </Flex>
         </Flex>
     );

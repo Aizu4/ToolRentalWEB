@@ -4,32 +4,31 @@ import {Navigate, useNavigate, useParams} from 'react-router-dom';
 import {useUsers, type UserProfile} from '../../hooks/api/useUsers.ts';
 import {useAuthContext} from '../../context/useAuthContext.ts';
 
-export default function UserEditPage() {
+export default function UserEditPage({admin = false}: {admin?: boolean}) {
     const {id} = useParams<{id: string}>();
     const {fetchMe, updateMe, fetchOne, updateOne} = useUsers();
     const [form] = Form.useForm<UserProfile>();
     const navigate = useNavigate();
-    const {currentUser, isAdmin} = useAuthContext();
+    const {currentUser} = useAuthContext();
 
     useEffect(() => {
-        const load = id ? fetchOne(Number(id)) : fetchMe();
+        const load = admin && id ? fetchOne(Number(id)) : fetchMe();
         load.then(profile => form.setFieldsValue(profile));
-    }, [fetchMe, fetchOne, form, id]);
+    }, [fetchMe, fetchOne, form, id, admin]);
 
     if (!currentUser) return <Navigate to="/login" replace/>;
-    if (id && !isAdmin) return <Navigate to="/profile" replace/>;
 
     const onFinish = async (values: UserProfile) => {
-        if (id) {
+        if (admin && id) {
             await updateOne(Number(id), values);
-            navigate(`/users/${id}`);
+            navigate(`/admin/users/${id}`);
         } else {
             await updateMe(values);
             navigate('/profile');
         }
     };
 
-    const cancelPath = id ? `/users/${id}` : '/profile';
+    const cancelPath = admin && id ? `/admin/users/${id}` : '/profile';
 
     return (
         <Form form={form} onFinish={onFinish} layout="vertical">
