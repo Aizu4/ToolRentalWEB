@@ -2,8 +2,8 @@
 
 ```mermaid
 erDiagram
-    USER ||--o{ ITEM_RENTAL : "wypożycza"
     ITEM ||--o{ ITEM_RENTAL : "jest wypożyczany w"
+    USER ||--o{ ITEM_RENTAL : "wypożycza"
     ITEM_RENTAL ||--o{ ITEM_RENTAL_UPDATE : "ma historię"
     USER ||--o{ ITEM_RENTAL_UPDATE : "tworzy"
 
