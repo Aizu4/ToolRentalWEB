@@ -12,7 +12,7 @@ sequenceDiagram
     participant Sec as Filtr JWT / Spring Security
     participant Svc as ItemRentalController
     participant Repo as JPA / Hibernate
-    participant DB as SQLite
+    participant DB as PostgreSQL
 
     Customer->>React: Klik "Wypożycz" + formularz<br/>(itemId, startDate, amount)
     React->>API: POST /rentals<br/>Authorization: Bearer <JWT>

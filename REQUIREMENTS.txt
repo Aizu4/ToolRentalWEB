@@ -21,7 +21,7 @@ Wymagania:
    c. diagram sekwencji zdarzeń
 4) przedstawić zaprojektowaną strukturę bazy danych lub diagram encji.
    Na diagramach powinny zostać naniesione ograniczenia w tym relacje
-5) Dołączyć skrypt z przykładową strukturą bazy danych .
+5) Dołączyć skrypt z przykładową strukturą bazy danych.
    Z poziomu aplikacji administrator powinien mieć możliwość utworzenia całej bazy z danymi przykładowymi
    (skasuje starą bazę i utworzy nową z całą strukturą i danymi).
 6) Aplikacja powinna zawierać:

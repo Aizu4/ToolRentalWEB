@@ -22,7 +22,7 @@ w systemie i ma wgląd w statystyki.
 | Frontend    | React 19 + TypeScript, Vite, React Router 7, Axios |
 | Framework CSS / UI | **Ant Design 6** + **Tailwind CSS 4** |
 | Wykresy     | `@ant-design/charts` |
-| Baza danych | **SQLite** (plik `database.sqlite`) |
+| Baza danych | **PostgreSQL** (`jdbc:postgresql://localhost:5432/tool_rental`) |
 
 ### Role aplikacyjne
 
@@ -85,7 +85,7 @@ przykładowymi z poziomu aplikacji. Realizuje to:
 - Endpoint **`POST /admin/db/reset`** (chroniony `@AdminOnly`) — wywołuje
   `SeedingService.wipeAndReseed()`, który kasuje wszystkie wiersze z
   `item_rental_update`, `item_rental`, `item`, `user`, resetuje sekwencje
-  SQLite, a następnie wywołuje `seedAll()` (5 użytkowników, 300 narzędzi, 250
+  PostgreSQL, a następnie wywołuje `seedAll()` (5 użytkowników, 300 narzędzi, 250
   wypożyczeń z losowymi datami z ostatniego roku — żeby wykresy miały sens).
 - Przycisk **„Reset DB with sample data"** na stronie `/admin/statistics` w
   panelu administratora (z potwierdzeniem `Popconfirm`).
@@ -122,7 +122,7 @@ dwa wykresy zbudowane na `@ant-design/charts`:
 
 - **Wypożyczenia w miesiącu** (`Column`) — liczba wypożyczeń pogrupowana po
   miesiącu, ostatnie 12 miesięcy. Dane z `GET /stats/rentals-per-month`.
-- **Aktywne wypożyczenia w czasie** (`Line`) — dzienna liczba aktywnych
+- **Aktywne wypożyczenia w czasie** (`Area`) — dzienna liczba aktywnych
   wypożyczeń (status ≠ `CANCELLED`, gdzie `start_date ≤ dzień ≤ due_date`)
   w ostatnich 90 dniach. Dane z `GET /stats/active-rentals-over-time`.
 
@@ -131,13 +131,15 @@ dwa wykresy zbudowane na `@ant-design/charts`:
 Plik `tool_rental_api/src/main/resources/application.properties`:
 
 ```properties
-spring.datasource.url=jdbc:sqlite:database.sqlite
-spring.datasource.driver-class-name=org.sqlite.JDBC
-spring.jpa.database-platform=org.hibernate.community.dialect.SQLiteDialect
+spring.datasource.url=jdbc:postgresql://localhost:5432/tool_rental
+spring.datasource.username=tool_rental
+spring.datasource.password=secret
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
 spring.jpa.hibernate.ddl-auto=update
 ```
 
-Aplikacja używa JDBC + dialektu SQLite dla Hibernate, schemat synchronizowany
+Aplikacja używa JDBC + dialektu PostgreSQL dla Hibernate, schemat synchronizowany
 przy starcie (`ddl-auto=update`); skrypt referencyjny w `db/schema.sql`.
 
 ### 6.6 Kodowanie hasła
@@ -153,10 +155,9 @@ się przez `BCryptPasswordEncoder.matches`.
 
 ### 6.7 Baza danych
 
-SQLite — plik `database.sqlite` w katalogu uruchomieniowym backendu. Wybór
-podyktowany prostotą uruchomienia (brak zewnętrznego serwera), pełną zgodnością
-z JPA przez dialekt `SQLiteDialect`, oraz wystarczającą wydajnością dla skali
-projektu studenckiego.
+PostgreSQL — serwer dostępny pod `localhost:5432`, baza `tool_rental`. Wybór
+podyktowany pełną zgodnością z JPA/Hibernate przez dialekt `PostgreSQLDialect`,
+obsługą sekwencji, oraz powszechnym użyciem w środowiskach produkcyjnych.
 
 ## 7. Procedura instalacji i uruchamiania
 
@@ -164,7 +165,8 @@ projektu studenckiego.
 
 - **Java 26** (lub kompatybilna nowsza) w `JAVA_HOME`
 - **Node.js 20+** i **npm**
-- (opcjonalnie) **SQLite CLI** do uruchomienia skryptów `.sql`
+- **PostgreSQL 16+** (serwer lokalny lub Docker)
+- (opcjonalnie) **psql** do ręcznego uruchomienia skryptów `.sql`
 
 ### Krok 1 — backend
 
@@ -206,9 +208,8 @@ ponownie zaseedowana w jednej transakcji.
 ### Krok 5 — ręczne odtworzenie schematu (opcjonalnie)
 
 ```bash
-rm tool_rental_api/database.sqlite
-sqlite3 tool_rental_api/database.sqlite < tool_rental_api/src/main/resources/db/schema.sql
-sqlite3 tool_rental_api/database.sqlite < tool_rental_api/src/main/resources/db/sample-data.sql
+psql -U tool_rental -d tool_rental -f tool_rental_api/src/main/resources/db/schema.sql
+psql -U tool_rental -d tool_rental -f tool_rental_api/src/main/resources/db/sample-data.sql
 ```
 
 ### Build produkcyjny
@@ -226,8 +227,7 @@ cd tool_rental_web && npm run build         # artefakt w dist/
 - BCrypt (`spring-security-crypto`) —
   <https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html>
 - JJWT (jsonwebtoken/jjwt) — <https://github.com/jwtk/jjwt>
-- SQLite — <https://www.sqlite.org/docs.html>
-- SQLite dialect for Hibernate — <https://github.com/gwenn/sqlite-dialect>
+- PostgreSQL — <https://www.postgresql.org/docs/>
 - React — <https://react.dev/>
 - Vite — <https://vitejs.dev/>
 - Ant Design — <https://ant.design/>
